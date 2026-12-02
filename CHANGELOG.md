@@ -18,6 +18,19 @@
 ## [Unreleased]
 
 
+## [v382] - 2026-12-02
+
+- `NPM_CONFIG_AUDIT`/`NPM_CONFIG_FUND` are now set as environment variables instead of writing a world-writable global npmrc. A project `.npmrc` no longer overrides these. Set the `NPM_CONFIG_AUDIT`/`NPM_CONFIG_FUND` config vars instead. ([#1875](https://github.com/heroku/heroku-buildpack-nodejs/pull/1875))
+
+## [v381] - 2026-12-01
+
+- Added Node.js 26.14.0 (linux-amd64)
+- Added Node.js 24.23.0 (linux-amd64)
+
+## [v380] - 2026-11-19
+
+- Node.js downloads now fail fast when the download is stalled or degraded, and transient errors such as HTTP/2 stream resets are retried. ([#1853](https://github.com/heroku/heroku-buildpack-nodejs/pull/1853))
+
 ## [v379] - 2026-11-11
 
 - Added Node.js 26.13.1 (linux-amd64)
@@ -1495,7 +1508,10 @@ Accepts `cacheDirectories` array in package.json to override default `node_modul
 
 - Documented at https://devcenter.heroku.com/articles/nodejs-support#cache-behavior
 
-[unreleased]: https://github.com/heroku/heroku-buildpack-nodejs/compare/v379...main
+[unreleased]: https://github.com/heroku/heroku-buildpack-nodejs/compare/v382...main
+[v382]: https://github.com/heroku/heroku-buildpack-nodejs/compare/v381...v382
+[v381]: https://github.com/heroku/heroku-buildpack-nodejs/compare/v380...v381
+[v380]: https://github.com/heroku/heroku-buildpack-nodejs/compare/v379...v380
 [v379]: https://github.com/heroku/heroku-buildpack-nodejs/compare/v378...v379
 [v378]: https://github.com/heroku/heroku-buildpack-nodejs/compare/v377...v378
 [v377]: https://github.com/heroku/heroku-buildpack-nodejs/compare/v376...v377
