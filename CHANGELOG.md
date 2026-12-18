@@ -18,6 +18,22 @@
 ## [Unreleased]
 
 
+## [v386] - 2026-12-17
+
+- Added Node.js 26.15.1 (linux-amd64)
+
+## [v385] - 2026-12-16
+
+- `bower_components` is no longer saved to the build cache by default. ([#1890](https://github.com/heroku/heroku-buildpack-nodejs/pull/1890))
+- Add build-affecting config vars to buildpack metrics. ([#1891](https://github.com/heroku/heroku-buildpack-nodejs/pull/1891))
+- Add the names of npm, Yarn and pnpm config vars to buildpack metrics. ([#1892](https://github.com/heroku/heroku-buildpack-nodejs/pull/1892))
+- Add buildpack metrics for checked-in `node_modules` directories and lockfile presence. ([#1893](https://github.com/heroku/heroku-buildpack-nodejs/pull/1893))
+- npm apps with a lockfile and a checked-in `node_modules` directory now get a clean install instead of `npm rebuild`. If a checked-in `node_modules` directory is present, a warning is printed to build output. ([#1894](https://github.com/heroku/heroku-buildpack-nodejs/pull/1894))
+- Added a deprecation warning for npm versions older than 10. ([#1898](https://github.com/heroku/heroku-buildpack-nodejs/pull/1898))
+- Added a deprecation warning for Yarn 2 and Yarn 3. ([#1899](https://github.com/heroku/heroku-buildpack-nodejs/pull/1899))
+- Added a deprecation warning for pnpm versions older than 10. ([#1900](https://github.com/heroku/heroku-buildpack-nodejs/pull/1900))
+- Clarified the Node.js End-of-Life warning to explain that a temporary config var and a final end date will be provided when it becomes a build error. ([#1901](https://github.com/heroku/heroku-buildpack-nodejs/pull/1901))
+
 ## [v384] - 2026-12-09
 
 - Added Node.js 26.15.0 (linux-amd64)
@@ -1518,7 +1534,9 @@ Accepts `cacheDirectories` array in package.json to override default `node_modul
 
 - Documented at https://devcenter.heroku.com/articles/nodejs-support#cache-behavior
 
-[unreleased]: https://github.com/heroku/heroku-buildpack-nodejs/compare/v384...main
+[unreleased]: https://github.com/heroku/heroku-buildpack-nodejs/compare/v386...main
+[v386]: https://github.com/heroku/heroku-buildpack-nodejs/compare/v385...v386
+[v385]: https://github.com/heroku/heroku-buildpack-nodejs/compare/v384...v385
 [v384]: https://github.com/heroku/heroku-buildpack-nodejs/compare/v383...v384
 [v383]: https://github.com/heroku/heroku-buildpack-nodejs/compare/v382...v383
 [v382]: https://github.com/heroku/heroku-buildpack-nodejs/compare/v381...v382

@@ -34,12 +34,12 @@ Specify the Node.js version for your app with the `engines.node` field in
 ```json
 {
   "engines": {
-    "node": "24.x"
+    "node": "26.x"
   }
 }
 ```
 
-We recommend using a major version range (like `24.x`) rather than pinning an
+We recommend using a major version range (like `26.x`) rather than pinning an
 exact version, so your app automatically receives Node.js security and bug-fix
 updates.
 
