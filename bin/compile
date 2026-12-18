@@ -114,11 +114,34 @@ done
 
 ### Check initial state
 
-[[ -e "${BUILD_DIR}/node_modules" ]] && PREBUILD=true || PREBUILD=false
+[[ -e "${BUILD_DIR}/node_modules" ]] && NODE_MODULES_CHECKED_IN=true || NODE_MODULES_CHECKED_IN=false
 [[ -f "${BUILD_DIR}/yarn.lock" ]] && YARN=true || YARN=false
 [[ -f "${BUILD_DIR}/package-lock.json" ]] && NPM_LOCK=true || NPM_LOCK=false
 [[ -f "${BUILD_DIR}/pnpm-lock.yaml" ]] && PNPM=true || PNPM=false
 YARN_2=$(package_managers::yarn::detect_berry "${YARN}" "${BUILD_DIR}")
+if ${YARN} || ${NPM_LOCK} || ${PNPM} || [[ -f "${BUILD_DIR}/npm-shrinkwrap.json" ]]; then
+	HAS_LOCKFILE=true
+else
+	HAS_LOCKFILE=false
+fi
+# A checked-in node_modules is only reused (via `npm rebuild`) when there's no lockfile to install from.
+if ${NODE_MODULES_CHECKED_IN} && ! ${HAS_LOCKFILE}; then
+	PREBUILD=true
+else
+	PREBUILD=false
+fi
+build_data::set_raw "node_modules_checked_in" "${NODE_MODULES_CHECKED_IN}"
+build_data::set_raw "has_lockfile" "${HAS_LOCKFILE}"
+
+if ${NODE_MODULES_CHECKED_IN}; then
+	output::warning <<-EOF
+		node_modules checked into source control
+
+		Add node_modules to your .gitignore file and remove it from source control.
+
+		https://devcenter.heroku.com/articles/node-best-practices#only-git-the-important-bits
+	EOF
+fi
 
 ### Failures that should be caught immediately
 
@@ -132,6 +155,8 @@ runtimes::nodejs::fail_iojs_unsupported "${BUILD_DIR}"
 
 create_env() {
 	environment::export_env_dir "${ENV_DIR}"
+	environment::record_config_vars "${ENV_DIR}"
+	environment::record_tool_config_var_names "${ENV_DIR}"
 	environment::create_default_env "${YARN}"
 	environment::write_profile "${BP_DIR}" "${BUILD_DIR}"
 	environment::write_export "${BP_DIR}" "${BUILD_DIR}"
@@ -376,21 +401,29 @@ install_bins() {
 		fi
 	fi
 
+	npm_version="$(npm --version)"
+
 	if ${YARN}; then
 		build_data::set_string "package_manager" "yarn"
-		build_data::set_string "package_manager_version" "$(yarn --version || true)"
-		build_data::set_string "yarn_version" "$(yarn --version || true)"
+		local installed_yarn_version
+		installed_yarn_version="$(yarn --version || true)"
+		build_data::set_string "package_manager_version" "${installed_yarn_version}"
+		build_data::set_string "yarn_version" "${installed_yarn_version}"
+		package_managers::yarn::warn_if_unsupported_version "${installed_yarn_version}"
 	elif ${PNPM}; then
 		build_data::set_string "package_manager" "pnpm"
-		build_data::set_string "package_manager_version" "$(pnpm --version || true)"
-		build_data::set_string "pnpm_version" "$(pnpm --version || true)"
+		local installed_pnpm_version
+		installed_pnpm_version="$(pnpm --version || true)"
+		build_data::set_string "package_manager_version" "${installed_pnpm_version}"
+		build_data::set_string "pnpm_version" "${installed_pnpm_version}"
+		package_managers::pnpm::warn_if_unsupported_version "${installed_pnpm_version}"
 	else
 		build_data::set_string "package_manager" "npm"
-		build_data::set_string "package_manager_version" "$(npm --version || true)"
-		build_data::set_string "npm_version" "$(npm --version || true)"
+		build_data::set_string "package_manager_version" "${npm_version}"
+		build_data::set_string "npm_version" "${npm_version}"
+		package_managers::npm::warn_if_unsupported_version "${npm_version}"
 	fi
 
-	npm_version="$(npm --version)"
 	# shellcheck disable=SC2310,SC2312 # package_managers::npm::version_major is invoked in the condition (set -e disabled inside) and its exit is masked; both intentional (matches pre-migration behavior)
 	if [[ "$(package_managers::npm::version_major)" -lt "2" ]]; then
 		# Emit immediately via output::warning so this surfaces during the build.
@@ -475,16 +508,10 @@ restore_cache() {
 	cache_status="$(cache::get_cache_status "${CACHE_DIR}")"
 	cache_directories="$(cache::get_cache_directories "${BUILD_DIR}")"
 
-	if ${YARN}; then
-		# shellcheck disable=SC2154 # set via the env-dir (environment::export_env_dir)
-		if ${PREBUILD} && [[ "${SKIP_NODE_MODULES_CHECK}" == "true" ]]; then
+	if ${NODE_MODULES_CHECKED_IN} && ! ${PREBUILD} && ! ${PNPM}; then
+		if [[ "${SKIP_NODE_MODULES_CHECK:-}" == "true" ]]; then
 			output::info "Keeping existing node_modules because SKIP_NODE_MODULES_CHECK=${SKIP_NODE_MODULES_CHECK}"
-		elif ${PREBUILD}; then
-			output::warning <<-EOF
-				node_modules checked into source control
-
-				http://doc.scalingo.com/languages/javascript/nodejs#do-not-track-modules-with-git
-			EOF
+		else
 			rm -rf "${BUILD_DIR}/node_modules"
 		fi
 	fi

@@ -3,6 +3,7 @@ Buildpack for Node.js, io.js And Meteor
 
 This is the official [Scalingo buildpack][buildpack] for Node.js apps.
 
+> This is the Heroku Classic Buildpack for Node.js. If you are instead looking for the Heroku Cloud Native Buildpack for Node.js, you may find it [here](https://github.com/heroku/buildpacks-nodejs).
 
 ## Getting Started
 
@@ -34,12 +35,12 @@ Specify the Node.js version for your app with the `engines.node` field in
 ```json
 {
   "engines": {
-    "node": "24.x"
+    "node": "26.x"
   }
 }
 ```
 
-We recommend using a major version range (like `24.x`) rather than pinning an
+We recommend using a major version range (like `26.x`) rather than pinning an
 exact version, so your app automatically receives Node.js security and bug-fix
 updates.
 

@@ -81,6 +81,49 @@ environment::export_env_dir() {
 	fi
 }
 
+# Records the config vars that change build behavior, for usage telemetry. The files in ENV_DIR are
+# read directly so only what the user set is recorded, never the defaults applied by the buildpack.
+# Values that can contain URLs, paths, or credentials are only recorded as present.
+environment::record_config_vars() {
+	local env_dir="${1}"
+	[[ -d "${env_dir}" ]] || return 0
+
+	local name value
+	for name in NODE_ENV NPM_CONFIG_PRODUCTION YARN_PRODUCTION YARN2_SKIP_PRUNING PNPM_SKIP_PRUNING USE_NPM_INSTALL USE_YARN_CACHE SKIP_NODE_MODULES_CHECK; do
+		if [[ -f "${env_dir}/${name}" ]]; then
+			value=$(head -c 64 "${env_dir}/${name}")
+			build_data::set_string "config_${name,,}" "${value}"
+		fi
+	done
+
+	for name in NODE_OPTIONS NODE_BINARY_URL YARN_BINARY_URL NODE_BUILD_FLAGS YARN_CACHE_FOLDER NPM_CONFIG_CACHE PNPM_CONFIG_CACHE; do
+		if [[ -f "${env_dir}/${name}" ]]; then
+			build_data::set_raw "config_${name,,}_set" "true"
+		fi
+	done
+}
+
+# Records the names (never the values) of the config vars passed through to npm, Yarn, or pnpm, for
+# usage telemetry. npm also reads lowercase `npm_config_*` names, so the match is case-insensitive.
+environment::record_tool_config_var_names() {
+	local env_dir="${1}"
+	[[ -d "${env_dir}" ]] || return 0
+
+	local path name names=()
+	for path in "${env_dir}"/*; do
+		name="${path##*/}"
+		if [[ -f "${path}" && "${name^^}" =~ ^(NPM_CONFIG_|YARN_|PNPM_CONFIG_) ]]; then
+			names+=("${name}")
+		fi
+	done
+
+	if [[ "${#names[@]}" -gt 0 ]]; then
+		local sorted_names
+		sorted_names=$(printf '%s\n' "${names[@]}" | LC_ALL=C sort | paste -sd, -)
+		build_data::set_string "tool_config_vars" "${sorted_names}"
+	fi
+}
+
 environment::write_profile() {
 	local bp_dir="${1}"
 	local build_dir="${2}"
