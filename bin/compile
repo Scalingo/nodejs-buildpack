@@ -136,10 +136,8 @@ build_data::set_raw "has_lockfile" "${HAS_LOCKFILE}"
 if ${NODE_MODULES_CHECKED_IN}; then
 	output::warning <<-EOF
 		node_modules checked into source control
-
 		Add node_modules to your .gitignore file and remove it from source control.
-
-		https://devcenter.heroku.com/articles/node-best-practices#only-git-the-important-bits
+		https://doc.scalingo.com/languages/nodejs/start#do-not-track-modules-with-git
 	EOF
 fi
 

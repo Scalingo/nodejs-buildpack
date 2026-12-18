@@ -983,16 +983,14 @@ function package_managers::yarn::warn_if_unsupported_version() {
 	case "${version%%.*}" in
 		2 | 3)
 			output::warning <<-EOF
-				Yarn ${version} is deprecated and no longer supported on Heroku.
+				Yarn ${version} is deprecated and no longer supported on Scalingo.
 
-				Heroku supports Yarn 1 (Classic) and Yarn 4.
+				Scalingo supports Yarn 1 (Classic) and Yarn 4.
 
 				In a future buildpack release, this warning will become a build error. When
 				that happens, a temporary config var will be available to keep builds working
 				until an announced end date, after which support will be removed completely.
 				Please upgrade to a supported version of Yarn as soon as possible.
-
-				https://devcenter.heroku.com/articles/nodejs-support#specifying-a-yarn-version
 			EOF
 			;;
 		*) ;;

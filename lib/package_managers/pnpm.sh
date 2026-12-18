@@ -448,9 +448,9 @@ function package_managers::pnpm::warn_if_unsupported_version() {
 	local major="${version%%.*}"
 	if [[ "${major}" =~ ^[0-9]+$ ]] && [[ "${major}" -lt 10 ]]; then
 		output::warning <<-EOF
-			pnpm ${version} is deprecated and no longer supported on Heroku.
+			pnpm ${version} is deprecated and no longer supported on Scalingo.
 
-			Heroku supports pnpm 10 and above, matching the versions supported by the
+			Scalingo supports pnpm 10 and above, matching the versions supported by the
 			pnpm project.
 
 			In a future buildpack release, this warning will become a build error. When
@@ -459,7 +459,6 @@ function package_managers::pnpm::warn_if_unsupported_version() {
 			Please upgrade to a supported version of pnpm as soon as possible.
 
 			pnpm support policy: https://github.com/pnpm/pnpm/blob/main/SECURITY.md#supported-versions
-			https://devcenter.heroku.com/articles/nodejs-support#specifying-a-pnpm-version
 		EOF
 	fi
 }

@@ -239,10 +239,10 @@ function package_managers::npm::warn_if_unsupported_version() {
 	local major="${version%%.*}"
 	if [[ "${major}" =~ ^[0-9]+$ ]] && [[ "${major}" -lt 10 ]]; then
 		output::warning <<-EOF
-			npm ${version} is deprecated and no longer supported on Heroku.
+			npm ${version} is deprecated and no longer supported on Scalingo.
 
-			Heroku supports npm 10 and above, which ships with all supported Node.js
-			versions.
+			Scalingo supports npm 10 and above, which ships with all supported
+			Node.js versions.
 
 			In a future buildpack release, this warning will become a build error. When
 			that happens, a temporary config var will be available to keep builds working
@@ -250,7 +250,6 @@ function package_managers::npm::warn_if_unsupported_version() {
 			Please upgrade to a supported version of npm as soon as possible.
 
 			npm support policy: https://github.com/npm/cli/wiki/Support-Policy
-			https://devcenter.heroku.com/articles/nodejs-support#specifying-an-npm-version
 		EOF
 	fi
 }
