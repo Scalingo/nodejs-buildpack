@@ -976,7 +976,7 @@ function package_managers::yarn::get_major_version() {
 	echo ""
 }
 
-# Warns when the active Yarn is a major version Heroku no longer supports. Only Yarn 1 (Classic)
+# Warns when the active Yarn is a major version Scalingo no longer supports. Only Yarn 1 (Classic)
 # and Yarn 4 are supported, so Yarn 2 and 3 are deprecated.
 function package_managers::yarn::warn_if_unsupported_version() {
 	local version="$1"

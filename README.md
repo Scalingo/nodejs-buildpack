@@ -3,7 +3,6 @@ Buildpack for Node.js, io.js And Meteor
 
 This is the official [Scalingo buildpack][buildpack] for Node.js apps.
 
-> This is the Heroku Classic Buildpack for Node.js. If you are instead looking for the Heroku Cloud Native Buildpack for Node.js, you may find it [here](https://github.com/heroku/buildpacks-nodejs).
 
 ## Getting Started
 
